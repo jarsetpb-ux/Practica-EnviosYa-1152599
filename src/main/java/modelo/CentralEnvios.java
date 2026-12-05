@@ -25,6 +25,35 @@ public class CentralEnvios {
         }
         return null;
     }
+     private Paquete buscarPaquete(String guia) {
+        for (Vehiculo v : vehiculos) {
+            for (Paquete p : v.getPaquetes()) {
+                if (p.getGuia().equalsIgnoreCase(guia)) {
+                    return p;
+                }
+            }
+        }
+        for (Paquete p : pendientes) {
+            if (p.getGuia().equalsIgnoreCase(guia)) {
+                return p;
+            }
+        }
+        return null;
+    }
+     private Vehiculo buscarMejorVehiculo(double peso) {
+        Vehiculo mejor = null;
+        double mayorLibre = -1;
+        for (Vehiculo v : vehiculos) {
+            if (!v.isEnTaller()) {
+                double libre = v.calcularLibre();
+                if (libre >= peso && libre > mayorLibre) {
+                    mayorLibre = libre;
+                    mejor = v;
+                }
+            }
+        }
+        return mejor;
+    }
 
     public String registrarVehiculo(String placa, double capacidad) {
 
@@ -112,8 +141,39 @@ public class CentralEnvios {
     }
     // RF2. Registrar paquete - boton "Registrar paquete"
     public String registrarPaquete(String guia, String destino, double peso) {
-        return "registrarPaquete: sin implementar";
+
+        guia = guia.trim();
+        destino = destino.trim();
+
+        if (guia.isEmpty() || destino.isEmpty()) {
+            return "ERROR: guia y destino son obligatorios";
+        }
+
+        if (peso <= 0) {
+            return "ERROR: peso mayor que cero";
+        }
+
+        if (buscarPaquete(guia) != null) {
+            return "ERROR: guia repetida";
+        }
+
+        Paquete nuevo = new Paquete(guia, destino, peso);
+
+        Vehiculo mejor = buscarMejorVehiculo(peso);
+
+        if (mejor == null) {
+            pendientes.add(nuevo);
+
+            return "Pendiente: no cabe en ninguno";
+        }
+
+        mejor.getPaquetes().add(nuevo);
+
+        return "Paquete " + guia + " asignado a "
+                + mejor.getPlaca() + " (quedan "
+                + mejor.calcularLibre() + " kg)";
     }
+
     // RF3. Enviar vehiculo a taller - boton "Enviar a taller"
     public String enviarATaller(String placa) {
         return "enviarATaller: sin implementar";
